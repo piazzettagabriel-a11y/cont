@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Contas a Receber</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #00c853;
+      color: blue;
+      cursor: pointer;
+    }
+
+    .item {
+      background: #222;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+
+    .atrasado {
+      border-left: 5px solid red;
+    }
+
+    .pago {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>💰 Contas a Receber</h1>
+
+  <input id="nome" placeholder="Cliente">
+  <input id="valor" type="number" placeholder="Valor">
+  <input id="data" type="date">
+
+  <button onclick="adicionar()">Adicionar</button>
+
+  <h2>Total a receber: R$ <span id="total">0</span></h2>
+
+  <div id="lista"></div>
+
+  <script>
+    let contas = [];
+
+    function adicionar() {
+      const nome = document.getElementById("nome").value;
+      const valor = parseFloat(document.getElementById("valor").value);
+      const data = document.getElementById("data").value;
+
+      if (!nome || !valor || !data) {
+        alert("Preencha tudo!");
+        return;
+      }
+
+      contas.push({
+        nome,
+        valor,
+        data,
+        pago: false
+      });
+
+      atualizar();
+    }
+
+    function atualizar() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      let total = 0;
+      const hoje = new Date();
+
+      contas.forEach((conta, i) => {
+        if (!conta.pago) total += conta.valor;
+
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const vencida = new Date(conta.data) < hoje && !conta.pago;
+        if (vencida) div.classList.add("atrasado");
+        if (conta.pago) div.classList.add("pago");
+
+        div.innerHTML = `
+          <strong>${conta.nome}</strong><br>
+          R$ ${conta.valor} - ${conta.data}<br>
+          <button onclick="marcarPago(${i})">Pago</button>
+          <button onclick="remover(${i})">Excluir</button>
+        `;
+
+        lista.appendChild(div);
+      });
+
+      document.getElementById("total").innerText = total.toFixed(2);
+    }
+
+    function marcarPago(i) {
+      contas[i].pago = true;
+      atualizar();
+    }
+
+    function remover(i) {
+      contas.splice(i, 1);
+      atualizar();
+    }
+  </script>
+
+</body>
+</html>
